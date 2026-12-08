@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>رتّب — Rattib</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app-window" aria-label="نافذة تطبيق رتّب">
+    <!-- Title Bar -->
+    <header class="titlebar" data-tauri-drag-region>
+      <div class="titlebar-right" data-tauri-drag-region>
+        <div class="traffic-lights" aria-hidden="true">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+        </div>
+        <div class="brand" data-tauri-drag-region>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="4" />
+            <line x1="7" y1="9" x2="13" y2="9" />
+            <line x1="7" y1="13" x2="17" y2="13" />
+            <line x1="7" y1="17" x2="15" y2="17" />
+          </svg>
+          <span class="brand-name">رتّب</span>
+          <span class="brand-en">Rattib</span>
+        </div>
+      </div>
+
+      <button class="path-pill" id="pathPill" type="button" data-i18n-title="watchedFolder" title="المجلد المراقب">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+        </svg>
+        <span id="pathText">~/Downloads</span>
+      </button>
+
+      <div class="titlebar-left">
+        <span class="status-chip" id="organizedChip">
+          <span class="status-dot"></span>
+          <span id="organizedChipText"></span>
+        </span>
+        <button class="status-chip" id="settingsBtn" type="button" data-i18n-aria="settings" aria-label="الإعدادات">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7" /><circle cx="9" cy="7" r="2" />
+            <line x1="4" y1="17" x2="20" y2="17" /><circle cx="15" cy="17" r="2" />
+          </svg>
+          <span data-i18n="settings">الإعدادات</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- App Body -->
+    <div class="app-body">
+      <!-- Sidebar: Categories + Auto-Organize -->
+      <aside class="sidebar" data-i18n-aria="categoriesAria" aria-label="فئات الملفات">
+        <div class="sidebar-header">
+          <span class="sidebar-title" id="sidebarTitle">الفئات داخل Downloads</span>
+          <span class="sidebar-count" id="sidebarCount">19 CATEGORIES</span>
+        </div>
+
+        <div class="categories-list" id="categoriesList"></div>
+
+        <!-- Auto-organize Toggle -->
+        <div class="auto-card">
+          <div class="auto-info">
+            <span class="auto-title" data-i18n="autoTitle">تنظيم تلقائي</span>
+            <span class="auto-sub" id="autoSub">للتنزيلات الجديدة</span>
+          </div>
+          <button class="toggle-btn" id="autoToggle" role="switch" aria-checked="false" data-i18n-aria="autoAria" aria-label="تنظيم تلقائي للتنزيلات الجديدة" type="button">
+            <span class="toggle-knob"></span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Workspace -->
+      <section class="workspace">
+        <!-- Dark Hero Action Card -->
+        <div class="hero-card">
+          <div class="hero-stats">
+            <span class="mono-label" id="heroLabel">DOWNLOADS</span>
+            <div class="hero-number-row">
+              <span class="hero-count" id="waitingCount">0</span>
+              <span class="hero-label" id="waitingLabel" data-i18n="waiting">عنصر بانتظار الترتيب</span>
+            </div>
+            <div class="hero-meta">
+              <span class="meta-pill">
+                <span class="dot-mini"></span>
+                <span id="organizedCountText"></span>
+              </span>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <button class="btn-primary" id="organizeBtn" type="button" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+              </svg>
+              <span id="organizeText" data-i18n="organize">رتّب دلوقتي</span>
+            </button>
+
+            <button class="btn-undo" id="undoBtn" type="button" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 14 4 9 9 4" />
+                <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+              </svg>
+              <span data-i18n="undo">تراجع عن آخر ترتيب</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Preview of what will move -->
+        <div class="preview-panel">
+          <div class="preview-toolbar">
+            <div class="preview-heading">
+              <span data-i18n="preview">معاينة ما سيتحرك</span>
+              <span class="preview-badge" id="previewFilterBadge">الكل</span>
+              <button class="preview-badge" id="openFolderBtn" type="button" hidden></button>
+              <span class="preview-hint" data-i18n="previewHint">اضغط على ملف لتخطّيه</span>
+            </div>
+
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <line x1="20" y1="20" x2="16.65" y2="16.65" />
+              </svg>
+              <input type="text" id="searchInput" data-i18n-placeholder="search" placeholder="بحث في الملفات..." data-i18n-aria="search" aria-label="بحث في الملفات" />
+            </div>
+          </div>
+
+          <div class="preview-list" id="previewList"></div>
+
+          <div class="empty-state" id="emptyState">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+              <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
+            <strong id="emptyTitle"></strong>
+            <span id="emptyText"></span>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="activity-card">
+          <div class="activity-header">
+            <span class="activity-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <polyline points="12 7 12 12 15 14" />
+              </svg>
+              <span data-i18n="activity">النشاط الأخير</span>
+            </span>
+          </div>
+          <div class="activity-list" id="activityList"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Settings -->
+  <div class="settings-backdrop" id="settingsBackdrop">
+    <div class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="preview-toolbar">
+        <div class="preview-heading"><span id="settingsTitle" data-i18n="settings">الإعدادات</span></div>
+        <button class="preview-badge" id="settingsClose" type="button" data-i18n="done">تم</button>
+      </div>
+      <div class="settings-body">
+        <div class="auto-card">
+          <div class="auto-info">
+            <span class="auto-title" data-i18n="language">اللغة</span>
+            <span class="auto-sub">العربية · English</span>
+          </div>
+          <div class="segmented" id="langSeg">
+            <button type="button" data-lang="ar">العربية</button>
+            <button type="button" data-lang="en">English</button>
+          </div>
+        </div>
+
+        <span class="settings-section" data-i18n="howToSort">طريقة الترتيب</span>
+        <div class="auto-card" data-setting="split_by_format">
+          <div class="auto-info">
+            <span class="auto-title" data-i18n="splitTitle">قسّم حسب الصيغة</span>
+            <span class="auto-sub" data-i18n="splitSub">مثل Images/PNG و Images/JPG</span>
+          </div>
+          <button class="toggle-btn" role="switch" aria-checked="false" type="button"><span class="toggle-knob"></span></button>
+        </div>
+        <div class="auto-card" data-setting="month_folders">
+          <div class="auto-info">
+            <span class="auto-title" data-i18n="monthTitle">مجلد لكل شهر</span>
+            <span class="auto-sub" data-i18n="monthSub">مثل Images/2026-12 حسب تاريخ الملف</span>
+          </div>
+          <button class="toggle-btn" role="switch" aria-checked="false" type="button"><span class="toggle-knob"></span></button>
+        </div>
+        <div class="auto-card" data-setting="move_folders">
+          <div class="auto-info">
+            <span class="auto-title" data-i18n="foldersTitle">انقل المجلدات أيضاً</span>
+            <span class="auto-sub" data-i18n="foldersSub">المجلدات الموجودة تتجمع داخل Folders</span>
+          </div>
+          <button class="toggle-btn" role="switch" aria-checked="false" type="button"><span class="toggle-knob"></span></button>
+        </div>
+
+        <span class="settings-section" data-i18n="rulesTitle">قواعد مخصّصة</span>
+        <div class="auto-card stack">
+          <span class="auto-sub" data-i18n="rulesSub">اختر أين تذهب صيغة معيّنة. مثلاً: txt ← Code</span>
+          <form class="rule-form" id="ruleForm">
+            <div class="search-box"><input type="text" id="ruleExt" maxlength="16" placeholder="ext" data-i18n-aria="ruleExt" aria-label="الصيغة" /></div>
+            <select id="ruleCat" data-i18n-aria="ruleCat" aria-label="الفئة"></select>
+            <button class="btn-small" type="submit" data-i18n="add">إضافة</button>
+          </form>
+          <div class="rule-list" id="ruleList"></div>
+        </div>
+
+        <span class="settings-section" data-i18n="behaviour">التشغيل</span>
+        <div class="auto-card" data-setting="notify">
+          <div class="auto-info">
+            <span class="auto-title" data-i18n="notifyTitle">إشعار بعد التنظيم التلقائي</span>
+            <span class="auto-sub" data-i18n="notifySub">يخبرك كم ملفاً تم نقله</span>
+          </div>
+          <button class="toggle-btn" role="switch" aria-checked="false" type="button"><span class="toggle-knob"></span></button>
+        </div>
+        <div class="auto-card" id="autostartCard">
+          <div class="auto-info">
+            <span class="auto-title" data-i18n="loginTitle">يعمل مع تشغيل الجهاز</span>
+            <span class="auto-sub" data-i18n="loginSub">يبقى في شريط القوائم ليستمر التنظيم التلقائي</span>
+          </div>
+          <button class="toggle-btn" id="autostartToggle" role="switch" aria-checked="false" type="button"><span class="toggle-knob"></span></button>
+        </div>
+        <div class="auto-card">
+          <div class="auto-info">
+            <span class="auto-title" data-i18n="ignoredTitle">ملفات متخطّاة</span>
+            <span class="auto-sub" id="ignoredSub"></span>
+          </div>
+          <button class="btn-small" id="clearIgnored" type="button" data-i18n="clear">مسح القائمة</button>
+        </div>
+        <span class="settings-note" data-i18n="safetyNote">لا يتم حذف أي ملف أبداً. الأسماء المكررة تأخذ رقماً، ويمكنك التراجع في أي وقت.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
